@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TecnoMarket - Tu Tienda de Tecnología</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 TecnoMarket Colombia</h1>
+            <p>Tecnología de última generación - Los mejores precios en COP 🇨🇴</p>
+            <div id="userInfo" class="user-info" style="display: none;">
+                <span id="userName"></span>
+                <span id="userBadge"></span>
+                <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </header>
+        
+        <div class="store-info">
+            📧 Contacto: ventas@tecnomarket.co | 🕒 Horario: 9:00 - 06:00 | 📍 Popayán, Colombia | 🚚 Envío gratis desde $200K
+        </div>
+        
+        <!-- Pestañas principales (solo para usuarios logueados) -->
+        <div id="mainTabs" class="nav-tabs" style="display: none;">
+            <div class="nav-tab active" onclick="switchTab('marketplace')">🛒 Productos</div>
+            <div class="nav-tab" onclick="switchTab('cart')">🛒 Carrito (<span id="cartCount">0</span>)</div>
+            <div class="nav-tab" onclick="switchTab('seller')" id="sellerTab" style="display: none;">🏪 Vender</div>
+            <div class="nav-tab" onclick="switchTab('profile')">📊 Mi Perfil</div>
+        </div>
+        
+        <!-- Contenido para usuarios logueados -->
+        <div id="mainContent" style="display: none;">
+            <!-- Tab Marketplace -->
+            <div id="marketplace" class="tab-content active">
+                <h2>🏪 Productos Disponibles</h2>
+                <div class="form-group">
+                    <input type="text" id="searchProducts" placeholder="🔍 Buscar productos por nombre, categoría o marca..." onkeyup="searchProducts()">
+                </div>
+                <div id="productsList" class="product-grid"></div>
+            </div>
+
+            <!-- Tab Carrito -->
+            <div id="cart" class="tab-content">
+                <h2>🛒 Tu Carrito de Compras</h2>
+                <div id="cartItems"></div>
+                <div id="cartTotal" class="cart-total">Total: $0 COP</div>
+                
+                <div class="checkout-form">
+                    <h3>📦 Información de Envío</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre completo:</label>
+                            <input type="text" id="shippingName" placeholder="Tu nombre completo">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Dirección:</label>
+                            <input type="text" id="shippingAddress" placeholder="Dirección completa">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ciudad:</label>
+                            <input type="text" id="shippingCity" placeholder="Ciudad">
+                        </div>
+                        <div class="form-group">
+                            <label>Teléfono:</label>
+                            <input type="tel" id="shippingPhone" placeholder="Número de contacto">
+                        </div>
+                    </div>
+                    <button onclick="processOrder()" style="width: 100%; padding: 20px; font-size: 18px;">✅ Realizar Pedido</button>
+                </div>
+                <div id="cartMessage"></div>
+            </div>
+
+            <!-- Tab Vender -->
+            <div id="seller" class="tab-content">
+                <h2>🏪 Publicar Producto</h2>
+                <div id="sellerMessage"></div>
+                <div class="form-group">
+                    <label>Nombre del Producto:</label>
+                    <input type="text" id="productName" placeholder="Ej: iPhone 15 Pro Max 256GB">
+                </div>
+                <div class="form-group">
+                    <label>Descripción:</label>
+                    <textarea id="productDescription" placeholder="Describe tu producto detalladamente..." rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Precio (COP):</label>
+                    <input type="number" id="productPrice" placeholder="0" step="1000">
+                </div>
+                <div class="form-group">
+                    <label>Stock disponible:</label>
+                    <input type="number" id="productStock" placeholder="Cantidad disponible">
+                </div>
+                <div class="form-group">
+                    <label>Categoría:</label>
+                    <input type="text" id="productCategory" placeholder="Ej: Smartphones, Laptops, Audio, etc.">
+                </div>
+                <button onclick="addProduct()">📦 Publicar Producto</button>
+
+                <!-- Productos del vendedor -->
+                <div style="margin-top: 50px;">
+                    <h3>📦 Mis Productos Publicados</h3>
+                    <div id="myProductsList" class="product-grid"></div>
+                </div>
+            </div>
+
+            <!-- Tab Mi Perfil -->
+            <div id="profile" class="tab-content">
+                <h2>📊 Mi Perfil</h2>
+                <div class="profile-info">
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="profileEmail" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre:</label>
+                        <input type="text" id="profileName">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección:</label>
+                        <input type="text" id="profileAddress" placeholder="Tu dirección principal">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ciudad:</label>
+                            <input type="text" id="profileCity" placeholder="Ciudad">
+                        </div>
+                        <div class="form-group">
+                            <label>Teléfono:</label>
+                            <input type="tel" id="profilePhone" placeholder="Tu teléfono">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Usuario:</label>
+                        <input type="text" id="profileType" readonly>
+                    </div>
+                    <button onclick="updateProfile()">💾 Actualizar Perfil</button>
+                </div>
+                <div id="profileMessage"></div>
+
+                <!-- Sección SOLO para administradores -->
+                <div id="adminSection" style="display: none; margin-top: 40px;">
+                    <h3>👑 Panel de Administración</h3>
+                    <div class="alert success">
+                        <strong>Gestión de Productos:</strong> Puedes modificar o eliminar cualquier producto del sistema
+                    </div>
+                    <div id="adminProductsList" class="product-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA PRINCIPAL (cuando no hay usuario logueado) -->
+        <div id="welcomeScreen">
+            <div class="welcome-section">
+                <h2>🎉 Bienvenido a TecnoMarket</h2>
+                <p>La mejor tienda de tecnología en Colombia con los precios más competitivos en Pesos Colombianos</p>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🛒 Compra Segura</h3>
+                        <p>Encuentra los mejores productos tecnológicos con garantía y soporte</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🏪 Vende Fácil</h3>
+                        <p>Publica tus productos y llega a miles de compradores en toda Colombia</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🚚 Envío Gratis</h3>
+                        <p>En compras mayores a $500,000 COP a todo el país</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🛡️ Garantía Extendida</h3>
+                        <p>Todos nuestros productos tienen 1 año de garantía oficial</p>
+                    </div>
+                </div>
+
+                <!-- Mostrar productos públicos -->
+                <h3 style="margin: 50px 0 30px 0; color: #2c3e50;">🔥 Productos Destacados</h3>
+                <div id="publicProducts" class="product-grid"></div>
+
+                <div class="auth-buttons">
+                    <button onclick="showLogin()">🔐 Iniciar Sesión</button>
+                    <button onclick="showRegister()">👤 Registrarse</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Login/Registro -->
+        <div id="authContainer" style="display: none;">
+            <div class="login-container">
+                <div class="tab-buttons">
+                    <button id="loginTab" class="tab-button active" onclick="switchAuthTab('login')">Iniciar Sesión</button>
+                    <button id="registerTab" class="tab-button" onclick="switchAuthTab('register')">Registrarse</button>
+                </div>
+
+                <!-- Formulario de Login -->
+                <div id="loginForm" class="auth-form">
+                    <h2>🔐 Iniciar Sesión</h2>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="loginEmail" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña:</label>
+                        <input type="password" id="loginPassword" placeholder="Tu contraseña">
+                    </div>
+                    <button onclick="login()" style="width: 100%;">🚀 Ingresar a TecnoMarket</button>
+                    <button onclick="showWelcome()" style="width: 100%; background: #95a5a6; margin-top: 15px;">← Volver al Inicio</button>
+                    <div id="loginMessage"></div>
+                </div>
+
+                <!-- Formulario de Registro -->
+                <div id="registerForm" class="auth-form" style="display: none;">
+                    <h2>👤 Crear Cuenta</h2>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="regEmail" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre completo:</label>
+                        <input type="text" id="regName" placeholder="Tu nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña:</label>
+                        <input type="password" id="regPassword" placeholder="Crea una contraseña segura">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Usuario:</label>
+                        <select id="regType">
+                            <option value="buyer">🛒 Comprador</option>
+                            <option value="seller">🏪 Vendedor</option>
+                            <option value="admin">👑 Administrador</option>
+                        </select>
+                    </div>
+                    <button onclick="register()" style="width: 100%;">🎉 Crear Cuenta en TecnoMarket</button>
+                    <button onclick="showWelcome()" style="width: 100%; background: #95a5a6; margin-top: 15px;">← Volver al Inicio</button>
+                    <div id="registerMessage"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbot">
+        <div id="chatbotWindow">
+            <div class="chat-header">
+                <strong>🤖 Asistente TecnoMarket</strong>
+                <button onclick="toggleChatbot()" style="background: none; border: none; color: white; cursor: pointer; font-size: 20px;">✕</button>
+            </div>
+            <div id="chatMessages">
+                <div class="chat-message bot-message">
+                    ¡Hola! Soy tu asistente de TecnoMarket. ¿En qué puedo ayudarte? 😊
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Escribe tu mensaje...">
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+        <button class="chat-toggle" onclick="toggleChatbot()">💬</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
